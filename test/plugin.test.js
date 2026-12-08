@@ -49,8 +49,15 @@ test('apply registers exactly the seven tools and wires disposal', async () => {
   apply(ctx, { skillsDir: await tmpSkills() });
   assert.deepEqual(registered.map((d) => d.name), TOOL_NAMES);
   assert.equal(effects.length, TOOL_NAMES.length);
-  for (const e of effects) e.fn();
-  assert.equal(registered.length, 0, 'dispose callbacks must unregister');
+  // Cordis runs an effect hook AT MOUNT and adopts its RETURN VALUE as the
+  // teardown. A hook that calls dispose during mount unregisters the tool the
+  // instant it registers (the 2026-12-08 invisible-tools incident): the hook
+  // must return the disposer, and only fiber teardown may unregister.
+  const disposers = effects.map((e) => e.fn());
+  assert.equal(registered.length, TOOL_NAMES.length, 'mount hooks must NOT unregister');
+  for (const d of disposers) assert.equal(typeof d, 'function', 'effect hook must RETURN the disposer');
+  for (const d of disposers) d();
+  assert.equal(registered.length, 0, 'teardown must unregister');
 });
 
 test('stale registration (toggle off/on) degrades with warning, others still load', async () => {

@@ -114,19 +114,42 @@ export function apply(ctx, config = {}) {
     }
   };
 
+  // Persistent boot trace: the host logger is not guaranteed to persist on
+  // every deployment, so activation appends an audit line an operator can
+  // read after a restart. Best-effort, never throws, never blocks.
+  const bootLog = (msg) => {
+    try {
+      const logFile = path.join(os.homedir(), '.dsh', 'plugin-data', 'aliyun-ops', 'activation.log');
+      fs.mkdirSync(path.dirname(logFile), { recursive: true });
+      fs.appendFileSync(logFile, new Date().toISOString() + ' pid=' + process.pid + ' ' + msg + '\n');
+    } catch {
+      /* boot trace must never break activation */
+    }
+  };
+  bootLog('apply start (v' + VERSION + ', aiMode=' + cfg.aiMode + ', enableAiMode=' + cfg.enableAiMode + ')');
+
   // Registration first and synchronous: everything below must not be able to
   // keep the tools from loading. register() returns a disposal callback that
   // MUST be wired into ctx.effect, or the tools leak from the global registry
   // on plugin toggle and the next apply() dies with 'already registered'.
+  // Cordis runs the effect callback AT MOUNT and treats its RETURN VALUE as
+  // the teardown: the hook must RETURN dispose, never call it here — calling
+  // it at mount unregisters the tool the instant it was registered (the exact
+  // 2026-12-08 'ok=7/7 but invisible' incident; dsh-panel-plugin-rules #2).
   // Hostile ctx (no effect surface) must still activate: a leaked tool beats
   // a dead entry.
   const runImpl = (argv, opts) => runCli(argv, opts);
+  let registered = 0;
   for (const def of buildToolDefs({ cfg, runImpl, cacheDir: resolveCacheDir(cfg) })) {
     let dispose;
     try {
       dispose = ctx.tools.register(def);
+      registered += 1;
+      bootLog('registered ' + def.name);
     } catch (err) {
-      say('aliyun tool ' + def.name + ' not re-registered: ' + (err && err.message ? err.message : err));
+      const m = err && err.message ? err.message : String(err);
+      bootLog('REJECT ' + def.name + ': ' + m);
+      say('aliyun tool ' + def.name + ' not re-registered: ' + m);
       continue;
     }
     try {
@@ -134,13 +157,14 @@ export function apply(ctx, config = {}) {
         // The effect callback IS the disposal hook: it must CALL dispose, not
         // return it — returning the function would leave the tool registered
         // when the fiber tears down (plugin toggle off/on).
-        ctx.effect(() => (typeof dispose === 'function' ? dispose() : undefined), 'aliyun: tool ' + def.name);
+        ctx.effect(() => (typeof dispose === 'function' ? dispose : undefined), 'aliyun: tool ' + def.name);
       }
     } catch {
       /* effect read or run failed — activation continues */
     }
   }
 
+  bootLog('apply done ok=' + registered + '/7');
   say(`dsh-aliyun-ops ready (aiMode=${cfg.aiMode}, enableAiMode=${cfg.enableAiMode}, readOnly=${cfg.readOnly}, timeout=${cfg.timeoutMs}ms, tools=7)`);
 
   // Global AI mode bootstrap (detached, best effort, never blocking).

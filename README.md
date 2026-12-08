@@ -2,6 +2,10 @@
 
 ![banner](assets/readme/banner.png)
 
+[简体中文](#1-它是什么) · [English](#6-what-is-this)
+
+---
+
 ## 1. 它是什么
 
 dsh-aliyun-ops 是一个 DSH 插件：让会话里的 AI 通过**自然语言运维阿里云**。
@@ -76,5 +80,89 @@ dsh plugin --profile desktop add dsh-aliyun-ops
 - 目录查询结果按产品缓存 30 分钟（内存 + 磁盘，磁盘写入用临时文件 + rename 保证原子性）。
 
 ## 5. License
+
+MIT
+
+---
+
+## 6. What is this
+
+dsh-aliyun-ops is a DSH plugin that lets the AI in your session **operate Alibaba Cloud in natural language**.
+Under the hood it calls the locally installed [aliyun CLI](https://github.com/aliyun/aliyun-cli) (≥ 3.5.0),
+so you never need to memorize a single CLI command.
+
+Key design: **the aliyun CLI ships complete OpenAPI metadata and machine-readable help**, and the plugin
+queries it directly as the command catalog — covering 360+ products and thousands of APIs instead of a
+hand-maintained command list.
+
+Seven in-session tools:
+
+| Tool | What it does |
+|---|---|
+| `aliyun_doctor` | Five-layer environment check: installed → version ≥ 3.5.0 → AI mode → profile → live credential probe; each layer prints the exact next command |
+| `aliyun_products` | List / search 360+ products (product code + official Chinese name); Chinese keywords supported |
+| `aliyun_search` | **Search one product's API list** (native Chinese keywords, e.g. 欠费/overdue, 快照/snapshot) |
+| `aliyun_params` | Full parameter table of one API: name / type / required / description / example, plus an official example command |
+| `aliyun_run` | Execute one API call with guardrails; write operations can be previewed with `dryRun`; supports `pager` / `query` |
+| `aliyun_discover` | Probe which flagship products the account actually uses |
+| `aliyun_recommend` | Curated command packs (daily inspection / common maintenance / high-risk) |
+
+![flow](assets/readme/flow.png)
+
+**Security posture**: the CLI will execute any command handed to it, so the guardrails live in the plugin —
+delete / release / restart APIs are rejected on the first call (ERROR guarded) until the command and its
+impact are restated and confirmed; **AccessKeys never enter the conversation**: `aliyun configure` happens in
+your own terminal and the plugin only verifies the result.
+
+## 7. Quick start
+
+Install (DSH plugin command, or search `dsh-aliyun-ops` in the plugin panel):
+
+```bash
+dsh plugin --profile desktop add dsh-aliyun-ops
+```
+
+1. After installing, the `aliyun-ops` skill is placed in `~/.dsh/skills` automatically; the plugin also
+   **turns on the CLI's global AI mode** (`aliyun configure ai-mode enable`), so plain `aliyun` commands in
+   your own terminal get structured errors and compact, agent-friendly help too.
+2. Say "check my aliyun environment" → `aliyun_doctor` reports layer by layer what is missing and what to run.
+3. Follow the guidance and finish `aliyun configure` **in your terminal** (the AccessKey only ever appears there).
+4. Then ask "what resources does my account have" → `aliyun_discover` + `aliyun_recommend`.
+5. From then on just use natural language: "any overdue instances?", "list snapshots", "set a CPU alarm" —
+   the AI finds the right API and parameters via `aliyun_search` before executing.
+
+## 8. Configuration (optional, plugin settings panel)
+
+| Field | Default | Description |
+|---|---|---|
+| `profile` | empty | Default CLI profile (`--profile`) |
+| `region` | empty | Default region id (`--region`) |
+| `aiMode` | `on` | Injects `ALIBABA_CLOUD_CLI_AI_MODE=1` into **every call the plugin makes**; `off`=0; `auto`=let the CLI detect |
+| `enableAiMode` | `true` | **One-time** switch of the CLI's own global AI mode (persisted to `~/.aliyun/ai-mode.json`). `false` = the plugin never touches your global CLI config |
+| `readOnly` | `false` | Allow read APIs only; writes/deletes are rejected with no confirmation escape hatch |
+| `timeoutMs` | `30000` | Per-call CLI timeout (5000–300000) |
+| `maxOutputChars` | `18000` | Max characters of tool output; excess is truncated with a hint to add filters |
+| `extraBlockedVerbs` | empty | Additional high-risk verb prefixes added to the blacklist (e.g. `migrate`) |
+| `aliyunPath` | empty | Explicit path to the aliyun executable (auto-resolved and cached via where.exe/which by default) |
+| `language` | empty | CLI help language (`en` / `zh`) |
+| `cacheDir` | empty | API catalog cache directory (default `~/.dsh/plugin-data/aliyun-ops`) |
+
+## 9. How it works
+
+- The command catalog comes from the CLI itself: `--help-all` / `--help-search` / `--help --cli-output json`
+  provide the product table, API lists and parameter tables; the plugin only parses, caches and renders.
+- Chinese keywords work end to end: `aliyun_search {product:"ecs", keyword:"欠费"}` hits `ReActivateInstances` directly.
+- Global AI-mode ownership is split in two: `aiMode` governs every call the plugin makes (process-level env var),
+  `enableAiMode` governs the one-time enabling of the CLI's global AI mode (written to `~/.aliyun/ai-mode.json`);
+  the two are orthogonal.
+- The CLI is spawned locally with array arguments (no shell string interpolation surface); Windows npm shims
+  (.cmd) automatically fall back to a cmd.exe wrapper; AI mode is injected via env var per the
+  [official docs](https://help.aliyun.com/zh/cli/ai-mode).
+- The high-risk verb blacklist covers both kebab and PascalCase spellings (`delete-instance` and
+  `DeleteInstance` are both blocked).
+- Stable error prefixes for AI-side branching: `ERROR not-installed | guarded | forbidden | timeout | cli-error | bad-args | bad-product | no-result`.
+- Catalog lookups are cached per product for 30 minutes (memory + disk; disk writes use temp file + rename for atomicity).
+
+## 10. License
 
 MIT
