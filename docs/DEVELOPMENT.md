@@ -1,20 +1,20 @@
 # dsh-aliyun-ops 开发交接
 
 > 给下一个开发 session 的「项目记忆」。发版或收工时更新；新 session 开场先读这份文档，再读
-> `CHANGELOG.md` 最近条目与 `git log --oneline -10`（git init 后）。最后更新：2026-12-08（0.3.0 开发完成，未发布）。
+> `CHANGELOG.md` 最近条目与 `git log --oneline -10`（git init 后）。最后更新：2026-12-08（0.3.1 已发布 GitHub + npm）。
 
 ## 1. 当前状态
 
 | 项 | 值 |
 |---|---|
 | 仓库 | `D:\Documents\deepseek-harness\default-workspace\dsh-aliyun-ops`（git 已初始化，远端 `https://github.com/wzvx/dsh-aliyun-ops`） |
-| npm | **按用户要求暂缓发布**（先发 GitHub）。包名 `dsh-aliyun-ops` 未被占用（`npm view` 404），发 npm 时版本号可从 0.3.0 起 |
-| 版本 | **0.3.0**（package.json） |
-| git | 已初始化；首个 commit 含 0.3.0，tag `v0.3.0` |
+| npm | **已发布** `dsh-aliyun-ops@0.3.1`（npm 首发；registry shasum `d78f3d7bbf124a80edc95801463e5e5be5634315` 与本地 `npm pack` 一致；本机 npm 账号 eli.zhang 直发。注意：发版后本文件有 bookkeeping 提交，本地 `npm pack` 的 shasum 会 ≠ 线上 0.3.1（仅差本文件），属预期，下次发版 bump 后自然对齐 |
+| 版本 | **0.3.1**（package.json；0.3.1 = README 双语拆分 + 新头图 + npm 首发，代码与 0.3.0 相同） |
+| git | `v0.3.1` 打在 release commit `5b1b4f9`（`git show v0.3.1:package.json` 已核 = 0.3.1）；`v0.3.0` 在 `48c6c7b` |
 | 测试 | `node --test` → **95/95** 通过（~2.2s，纯离线，spawnImpl 注入，无网络无真实 CLI） |
-| README | `readme_lint` 0 error / 0 warning |
+| README | 中英可切换双文档 `README.md`(zh) + `README.en.md`(en)，顶部互链；`readme_lint` 双 0 error；头图 `banner.png` / `banner-en.png`（diagonal/sunset）；`flow.png` 已删 |
 | 本地 DSH | 以 `link:` 方式装入 desktop profile（`~/.dsh/profiles/desktop/package.json` 的 dependencies **和** `dsh.profile.bundles` 双登记，pnpm install 完成）；改完代码按 profile 插件面板的刷新按钮重载 |
-| 插件市场 / Release | **GitHub 已发布**：`https://github.com/wzvx/dsh-aliyun-ops`（public，topic `dsh`+`dsh-plugin`，release `v0.3.0` 已发）。npm 按用户要求**暂缓**；市场上架待仓库满 24h 后开 PR |
+| 插件市场 / Release | GitHub release `v0.3.1` 已发（仓库 public，topic `dsh`+`dsh-plugin`）；npm `0.3.1` 已发。市场待仓库满 24h 后开 PR：条目 `data/plugins/wzvx__dsh-aliyun-ops.yml`，category 选 `tools`（给模型加工具/能力） |
 | 真实 CLI 冒烟 | 已做（本机 aliyun CLI **3.6.0** + RAM 用户 wei.zhang：七工具全通过，目录 363 产品 / ecs 304 API / 中文搜索命中 / 45 参数表 / dry-run 预览 / 护栏拦截；`verify-recipes.js` 核对 48/48 API 名） |
 
 ## 2. 架构地图
