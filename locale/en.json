@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Aliyun Ops",
+    "description": "Operate Alibaba Cloud by natural language through the local aliyun CLI: environment doctor, guarded command execution, account-aware recommendations."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "dsh-aliyun-ops",
+  "version": "0.3.0",
+  "description": "Natural-language ops for Alibaba Cloud: wraps the local aliyun CLI (AI mode + JSON output) with doctor/catalog/run agent tools, auto-enables the CLI global AI mode, and bundles the aliyun-ops skill",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "wzvx",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wzvx/dsh-aliyun-ops.git"
+  },
+  "homepage": "https://github.com/wzvx/dsh-aliyun-ops#readme",
+  "bugs": { "url": "https://github.com/wzvx/dsh-aliyun-ops/issues" },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "skill/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs/DEVELOPMENT.md",
+    "assets/readme/*.png"
+  ]
+}
