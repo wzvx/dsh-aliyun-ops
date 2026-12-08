@@ -2,6 +2,18 @@
 
 本项目所有显著变更记录在此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本遵循 SemVer。
 
+## 0.3.1 - 2026-12-08
+
+### Changed
+- README 拆分为中英可切换双文档：`README.md`（简体中文）+ `README.en.md`（English），顶部互链切换；
+  章节重排为使用者向 7 章（它是什么 / 效果预览 / 快速开始 / 设计取舍 / 卸载与回滚 / 常见问题 / License）。
+- 头图更换为 diagonal/sunset（阿里云橙）风格，中英各一张（`assets/readme/banner.png` / `banner-en.png`）；
+  移除 `flow.png` 与「工作原理」章（内部机制移交 docs/DEVELOPMENT.md）。
+- 安装说明更新为 npm 首发（0.3.1），GitHub 仓库 spec 安装保留为兜底。
+
+### 发布
+- npm 首发 `dsh-aliyun-ops@0.3.1`；GitHub release `v0.3.1`；skill 管理标记同步到 `dsh-aliyun-managed:0.3.1`。
+
 ## 0.3.0 - 2026-12-08
 
 ### Added

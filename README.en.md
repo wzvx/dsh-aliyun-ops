@@ -85,7 +85,7 @@ AI:  [aliyun_run RebootInstance --InstanceId i-bp1n0gqol9v]
 dsh plugin --profile desktop add dsh-aliyun-ops
 ```
 
-While the npm package is still on hold, install from GitHub instead (swap the name for the repo spec):
+If the package name does not resolve right away (npm registry propagation delay), install from GitHub directly:
 
 ```bash
 dsh plugin --profile desktop add github:wzvx/dsh-aliyun-ops
@@ -183,8 +183,8 @@ Set `enableAiMode` to `false` — the plugin then never writes `~/.aliyun/ai-mod
 keeps working.
 
 **`dsh plugin add` fails?**
-The npm package is on hold. Use the GitHub install line in 3.2, or wait for the plugin-market listing and
-install from the panel.
+A fresh npm publish can take a few minutes to propagate through the registry; retry shortly, or use the
+GitHub install line in 3.2 directly.
 
 ## 7. License
 

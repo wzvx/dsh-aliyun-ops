@@ -79,7 +79,7 @@ AI：[aliyun_run RebootInstance --InstanceId i-bp1n0gqol9v]
 dsh plugin --profile desktop add dsh-aliyun-ops
 ```
 
-npm 包暂缓发布期间，可改用 GitHub 仓库安装（把包名换成仓库 spec）：
+若包名一时解析不到（npm 发布后 registry 传播延迟），可直接改用 GitHub 仓库安装：
 
 ```bash
 dsh plugin --profile desktop add github:wzvx/dsh-aliyun-ops
@@ -158,7 +158,7 @@ AccessKey 从未被插件存储（都在 CLI 自己的配置里），卸载不�
 把 `enableAiMode` 设为 `false`，插件就不再写 `~/.aliyun/ai-mode.json`，其余功能不受影响。
 
 **`dsh plugin add` 装不上？**
-npm 包暂缓发布。用 3.2 节的 GitHub 安装方式，或等插件市场上架后用面板搜索安装。
+npm 刚发布后 registry 传播需要几分钟，稍候重试；或直接用 3.2 节的 GitHub 安装方式。
 
 ## 7. License
 

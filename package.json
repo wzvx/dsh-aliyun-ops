@@ -1,6 +1,6 @@
 {
   "name": "dsh-aliyun-ops",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Natural-language ops for Alibaba Cloud: wraps the local aliyun CLI (AI mode + JSON output) with doctor/catalog/run agent tools, auto-enables the CLI global AI mode, and bundles the aliyun-ops skill",
   "type": "module",
   "main": "index.js",

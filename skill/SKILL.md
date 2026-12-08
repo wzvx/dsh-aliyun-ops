@@ -78,4 +78,4 @@ description: 用自然语言运维阿里云：查 API 目录、带护栏执行 C
   按 prefix 分支处理。
 - CLI 的 AI 模式输出结构官方不保证向前兼容：按字段名取值，不按位置或文案。
 
-<!-- dsh-aliyun-managed:0.3.0 -->
+<!-- dsh-aliyun-managed:0.3.1 -->
