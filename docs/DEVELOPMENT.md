@@ -14,7 +14,7 @@
 | 测试 | `node --test` → **95/95** 通过（~2.2s，纯离线，spawnImpl 注入，无网络无真实 CLI） |
 | README | `readme_lint` 0 error / 0 warning |
 | 本地 DSH | 以 `link:` 方式装入 desktop profile（`~/.dsh/profiles/desktop/package.json` 的 dependencies **和** `dsh.profile.bundles` 双登记，pnpm install 完成）；改完代码按 profile 插件面板的刷新按钮重载 |
-| 插件市场 / Release | 未开始（发布走 `dsh-plugin-publish` / `publish-gate` 技能） |
+| 插件市场 / Release | **GitHub 已发布**：`https://github.com/wzvx/dsh-aliyun-ops`（public，topic `dsh`+`dsh-plugin`，release `v0.3.0` 已发）。npm 按用户要求**暂缓**；市场上架待仓库满 24h 后开 PR |
 | 真实 CLI 冒烟 | 已做（本机 aliyun CLI **3.6.0** + RAM 用户 wei.zhang：七工具全通过，目录 363 产品 / ecs 304 API / 中文搜索命中 / 45 参数表 / dry-run 预览 / 护栏拦截；`verify-recipes.js` 核对 48/48 API 名） |
 
 ## 2. 架构地图
@@ -83,7 +83,7 @@ node .tmp-smoke/run.js
 
 - [x] **真实 aliyun CLI 端到端冒烟**（本机 CLI 3.6.0 已完成，见第 1 节）→ 剩余：把 `.tmp-smoke/` 的真实 E2E 脚本移进 `test/fixtures/` 并加 `npm run smoke:real`。
 - [x] **git init + 首个 commit + GitHub 远端**（已完成：远端 `wzvx/dsh-aliyun-ops`，topic `dsh` + `dsh-plugin`）。
-- [ ] **npm 发布 + 市场上架**：npm 按用户要求暂缓；市场 PR 需仓库满 24 小时后开（条目 `data/plugins/wzvx__dsh-aliyun-ops.yml`，category `tools`）。
+- [ ] **npm 发布 + 市场上架**：npm 按用户要求暂缓（包名 `dsh-aliyun-ops` 未占用，可从 0.3.0 起）；市场 PR 需仓库满 24 小时后开（条目 `data/plugins/wzvx__dsh-aliyun-ops.yml`，category `tools`）。
 - [ ] **publish-gate 体检 → npm 发布 → 市场上架**（走对应技能）。
 - [ ] **把 .tmp-smoke 的 stub CLI 移进 test/fixtures/**：目前冒烟脚本是 gitignored 一次性文件，新 clone 没有；固化后任何人都能跑 E2E 冒烟。
 - [ ] **二期 Web 面板**（onboarding 向导 / 推荐卡片）：动手前必读技能 `dsh-panel-plugin-rules`（bundle 顶层零声明、dispose 挂 effect、半挂载 ctx 守卫、拨动开关联调），参考 dsh-deepwiki 的 client.js + webServer 接线。

@@ -15,6 +15,7 @@
 - `aliyun_doctor` 的 ai-mode 层改为自愈：AI 模式被手动关掉时，doctor 会自动重新开启并报 PASS；
   `enableAiMode:false` 时保持只读检查（关闭 = WARN + 手动命令提示）。
 - 版本号 0.2.0 → 0.3.0；skill 管理标记同步到 `dsh-aliyun-managed:0.3.0`。
+- GitHub 发布：`https://github.com/wzvx/dsh-aliyun-ops`（public，topic `dsh` + `dsh-plugin`，release `v0.3.0`）。**npm 按用户要求暂缓**。
 
 ## 0.2.0 - 2026-12-08
 
